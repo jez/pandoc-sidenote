@@ -41,8 +41,11 @@ getThenIncr = do
 
 -- Extract inlines from blocks. Note has a [Block], but Span needs [Inline].
 coerceToInline :: [Block] -> [Inline]
-coerceToInline = concatMap deBlock . walk deNote
+coerceToInline = stripTrailingBreaks . concatMap deBlock . walk deNote
  where
+  -- Para/LineBlock append a pair of LineBreaks as paragraph separators;
+  -- drop any trailing ones so notes don't end with stray <br><br>.
+  stripTrailingBreaks = reverse . dropWhile (== LineBreak) . reverse
   deBlock :: Block -> [Inline]
   deBlock (Plain     ls    ) = ls
   -- Simulate paragraphs with double LineBreak

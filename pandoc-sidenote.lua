@@ -154,6 +154,12 @@ local function coerceToInline(blocks)
     accumulateInlines(inlines, blocks[i])
   end
 
+  -- Para/LineBlock append a pair of LineBreaks as paragraph separators;
+  -- drop any trailing ones so notes don't end with stray <br><br>.
+  while #inlines > 0 and inlines[#inlines].tag == "LineBreak" do
+    inlines[#inlines] = nil
+  end
+
   return inlines
 end
 
